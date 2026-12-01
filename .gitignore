@@ -5,3 +5,5 @@ artifacts/
 *.suo
 *.zip
 *.log
+macos/.build/
+macos/.swiftpm/

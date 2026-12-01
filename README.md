@@ -1,10 +1,40 @@
 # Clipboard Pin Viewer
 
-A small Windows tray app for pinning clipboard text and images in borderless, always-on-top viewers.
+A small Windows tray / native macOS menu bar app for pinning clipboard text and images in borderless, always-on-top viewers.
 
 - Press **F1** or double-click the tray icon to display the newest clipboard item that is not already visible.
 - Uses Windows clipboard history when available, with current-clipboard/session fallback.
 - Drag to move; resize from the edges. Hold Shift/Ctrl while dragging text to select it.
+
+## macOS (Apple Silicon)
+
+Download `ClipboardPinViewer-macos-arm64.zip` from Releases and move the app to
+`~/Applications`. The native AppKit version uses **F1**, supports both text and
+images, and runs in the menu bar without a Dock icon. Press Escape to close a
+pin, scroll long text with the wheel/trackpad, or right-click to copy/close.
+Image resizing preserves aspect ratio. If your keyboard uses F1 for brightness,
+press **Fn+F1**.
+
+Mac history consists of the most recent 30 distinct items captured during this
+app session, bounded to 64 MiB total / 16 MiB per item. It is never saved to disk.
+It excludes clipboard items marked concealed or transient by the source app.
+
+Build, verify, and install with the existing Xcode Swift toolchain:
+
+```bash
+arch -arm64 swift test --package-path macos
+bash macos/build.sh
+'artifacts/macos/Clipboard Pin Viewer.app/Contents/MacOS/ClipboardPinViewer' --self-test
+bash macos/install.sh
+```
+
+Build requires the local `Local Development Code Signing` identity. The install
+script registers a per-user LaunchAgent to start the installed app at login.
+Quit the running app before updating or running the hotkey self-test.
+See [macOS design](docs/design/macos.md) for behavior, signing and installation.
+
+The Mac artifact is signed with the developer's local certificate, not an Apple
+Developer ID/notarization intended for other Macs.
 
 ## Download
 
