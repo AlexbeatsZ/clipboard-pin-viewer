@@ -26,6 +26,9 @@
         throwOnError: true, trust: false, strict: "ignore", maxExpand: 1000, maxSize: 20,
         errorCallback: () => { errors++; }
       });
+      // Native hosts initially keep the browser hidden behind the text fallback.
+      // Force layout so the font set starts loading before awaiting its readiness.
+      void content.offsetHeight;
       await document.fonts.ready;
       const report = { height: content.scrollHeight, formulas: content.querySelectorAll(".katex").length, errors };
       send("ready", report);

@@ -48,8 +48,22 @@ enum MathIntegrationChecks {
         document.getElementById('content').textContent.includes('notARealCommand') &&
         document.fonts.check('16px KaTeX_Main') && document.fonts.status === 'loaded'
         """#) as? Bool
-        try IntegrationChecks.require(valid == true, "display, font, fallback or text isolation check failed")
+        if valid != true {
+            let diagnostic = try evaluate(math.webView, #"""
+            JSON.stringify({displays:document.querySelectorAll('.katex-display').length,
+            images:document.querySelectorAll('img').length,injected:!!window.injected,
+            fallback:document.getElementById('content').textContent.includes('notARealCommand'),
+            mainFont:document.fonts.check('16px KaTeX_Main'),fonts:document.fonts.status})
+            """#)
+            throw IntegrationChecks.Failure(description: "display/font/text check failed: \(diagnostic ?? "unknown")")
+        }
         try IntegrationChecks.require(content.hitTest(NSPoint(x: 3, y: 3)) === content, "math child consumed resize edge")
+        let rightClick = NSEvent.mouseEvent(with: .rightMouseDown, location: NSPoint(x: 40, y: 40),
+            modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber, context: nil,
+            eventNumber: 0, clickCount: 1, pressure: 1)!
+        let menu = math.menu(for: rightClick)
+        try IntegrationChecks.require(menu?.items.count == 2 && menu?.items.first?.target === content,
+                                      "formula copy/close menu is not owned by the native pin")
         _ = try evaluate(math.webView, "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); null")
         try wait { !panel.isVisible }
         print("PASS: offline WKWebView, six delimiter variants, inline/display layout, fonts, malformed TeX fallback, literal HTML, native resize edges and Escape")

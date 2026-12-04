@@ -6,7 +6,7 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Current State
 
-- macOS and Windows source version 0.3.0; offline KaTeX formulas in text pins.
+- macOS and Windows version 0.3.1; offline KaTeX formulas in text pins.
   Shared resources live under `macos/Sources/ClipboardPinViewer/Resources/math/`.
 - macOS Swift/AppKit + WKWebView, Apple Silicon; fixed bundle ID
   `com.alexbeats.clipboard-pin-viewer`, local certificate `Local Development Code Signing`.
@@ -18,9 +18,9 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - Mac pins: 8-point resize edges, drag contents to move, Shift/Ctrl drag selects
   text, Command-C copies, Escape closes. Images preserve aspect ratio and corner
   resizing follows the dominant axis. Initial text size cap is 1/3 of work area.
-- On 2026-12-04 OMEN still ran the previously installed Windows version at
+- On 2026-12-04 OMEN was updated in place at
   `C:/Users/Meta/AppData/Local/Programs/ClipboardPinViewer/ClipboardPinViewer.exe`,
-  ProductVersion previously verified as `0.1.5+4f271698395f911f3c2bb13082e4ea6e36a5929b`.
+  Its installed dependency and formula checks passed on the interactive desktop.
 - User-provided Clipcard Pixel 2026 icons: native `assets/app-icon.icns` for
   Mac and `assets/app-icon.ico` for Windows; retain their separate SVG sources.
 - Repository belongs to AlexbeatsZ; origin main. Do not infer Windows installation
@@ -28,12 +28,11 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Active Work
 
-- Both 0.3.0 builds and formula checks passed on 2026-12-04. Installation updates
-  need user confirmation under the global AGENTS installation rule; preserve
-  resident user pins. Existing installations have not yet been replaced.
-- User confirmed installed desktop pins appeared on 2026-12-01; two native
-  floating pin windows were also observed on the resident process. Preserve
-  those open pins; do not restart it for deployment. Modifier text selection,
+- User authorized Mac and OMEN installation updates on 2026-12-04. Both had no
+  open pins before normal shutdown. Mac 0.3.1 installed-app math and general
+  native/hotkey self-tests passed; installed app restarted through its existing
+  LaunchAgent. Preserve any future user-opened pins before later updates.
+- Formula modifier text selection and physical dragging, mixed DPI,
   multi-monitor and full-screen manual acceptance remain open.
 - Fresh login/reboot startup has not been exercised; LaunchAgent is enabled,
   loaded, RunAtLoad=true, and running the installed executable.

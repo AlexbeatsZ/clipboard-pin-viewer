@@ -28,7 +28,10 @@ with read access limited to its resource directory. Keep the native text view
 underneath until the renderer reports ready. Plain drags are claimed before
 WebKit's child views; Shift/Ctrl drags reach WebKit for text selection. The
 outer eight points stay with the native parent for resizing. Escape/copy are
-bridged to the pin. Initial height is fitted after fonts load, capped at one
+bridged to the pin. Right-click is owned by the native view as well: an HTML
+menu cannot receive ordinary clicks when the native view claims plain drags.
+Force the page's layout before awaiting font readiness, because the browser
+starts hidden behind the fallback. Initial height is fitted after fonts load, capped at one
 third of the working area. Manual resizing remains unrestricted.
 
 Windows uses WinForms WebView2 in private mode with its runtime data under

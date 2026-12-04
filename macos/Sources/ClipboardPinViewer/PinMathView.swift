@@ -48,6 +48,9 @@ final class PinMathView: NSView, WKNavigationDelegate {
         // The actual WebKit child owns mouse input. Claim plain drags here before
         // they reach it; modifier drags and wheel events still go to WebKit.
         if let event = NSApp.currentEvent,
+           event.type == .rightMouseDown,
+           bounds.contains(convert(point, from: superview)) { return self }
+        if let event = NSApp.currentEvent,
            [.leftMouseDown, .leftMouseDragged, .leftMouseUp].contains(event.type),
            event.modifierFlags.intersection([.shift, .control, .command, .option]).isEmpty,
            bounds.contains(convert(point, from: superview)) { return self }
@@ -56,6 +59,10 @@ final class PinMathView: NSView, WKNavigationDelegate {
     override func mouseDown(with event: NSEvent) { owner?.mouseDown(with: event) }
     override func mouseDragged(with event: NSEvent) { owner?.mouseDragged(with: event) }
     override func mouseUp(with event: NSEvent) { owner?.mouseUp(with: event) }
+    override func menu(for event: NSEvent) -> NSMenu? { owner?.menu(for: event) }
+    override func rightMouseDown(with event: NSEvent) {
+        if let menu = menu(for: event) { NSMenu.popUpContextMenu(menu, with: event, for: self) }
+    }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
