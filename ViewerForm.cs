@@ -20,6 +20,7 @@ internal sealed partial class ViewerForm : Form
     private readonly double? _fixedAspectRatio;
     private TextBoxBase? _textContent;
     private int _wheelRemainder;
+    internal PinMathControl? MathContent { get; private set; }
 
     private ViewerForm(Image? ownedImage, double? fixedAspectRatio = null)
     {
@@ -80,8 +81,37 @@ internal sealed partial class ViewerForm : Form
 
         // 只读 TextBox 拿到焦点时会整篇反选，显示成一片高亮。
         form.Shown += (_, _) => box.DeselectAll();
+        if (PinMathControl.ContainsCandidate(text))
+        {
+            // Leave an actual parent-owned resize band outside the browser child HWND.
+            form.Padding = new Padding(ResizeGripSize);
+            var math = new PinMathControl(form, text) { Visible = false };
+            form.MathContent = math;
+            form.Controls.Add(math);
+            form.Shown += async (_, _) => await math.InitializeAsync();
+        }
         return form;
     }
+
+    internal void MathReady(int contentHeight)
+    {
+        if (IsDisposed || MathContent is null) return;
+        if (_textContent is not null) _textContent.Visible = false;
+        MathContent.Visible = true;
+        MathContent.BringToFront();
+        var cap = Screen.FromControl(this).WorkingArea.Height / 3;
+        Height = Math.Clamp((int)Math.Ceiling(contentHeight * DeviceDpi / 96.0) + Padding.Vertical, MinTextHeight, Math.Max(MinTextHeight, cap));
+        MathContent.Focus();
+    }
+
+    internal void MathFailed()
+    {
+        if (IsDisposed) return;
+        if (MathContent is not null) MathContent.Visible = false;
+        if (_textContent is not null) _textContent.Visible = true;
+    }
+
+    internal void DragMathWindow() => BeginDragWindow();
 
     private static ViewerForm CreateImageViewer(Image image, string title)
     {

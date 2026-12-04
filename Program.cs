@@ -24,6 +24,7 @@ static class Program
         }
 
         ApplicationConfiguration.Initialize();
+        if (args is ["--math-self-test"]) return MathIntegrationChecks.Run();
         Application.Run(new ClipboardPinViewerApp());
         return 0;
     }
@@ -35,12 +36,16 @@ static class Program
         var windowsSdk = Assembly.Load("Microsoft.Windows.SDK.NET");
         var winRt = Assembly.Load("WinRT.Runtime");
         var historyEnabled = Windows.ApplicationModel.DataTransfer.Clipboard.IsHistoryEnabled();
+        var webView = Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString();
+        if (Assembly.GetExecutingAssembly().GetManifestResourceStream("PinMath/index.html") is null)
+            throw new InvalidOperationException("Bundled formula assets are missing.");
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             Status = "ok",
             Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(),
             WindowsSdk = windowsSdk.GetName().Version?.ToString(),
             WinRt = winRt.GetName().Version?.ToString(),
+            WebView2 = webView,
             ClipboardHistoryEnabled = historyEnabled
         }));
     }

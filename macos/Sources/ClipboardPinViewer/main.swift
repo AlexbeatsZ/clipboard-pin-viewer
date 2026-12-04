@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        fputs("Clipboard Pin Viewer 0.2.0: application launched\n", stderr)
+        fputs("Clipboard Pin Viewer 0.3.0: application launched\n", stderr)
         if testing { return }
         // LaunchServices and launchd may both be used to open the same installed app.
         if NSRunningApplication.runningApplications(withBundleIdentifier: "com.alexbeats.clipboard-pin-viewer").count > 1 {
@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func quit() { NSApp.terminate(nil) }
     @objc func showHelp() {
         let alert = NSAlert()
-        alert.messageText = "Clipboard Pin Viewer 0.2.0"
+        alert.messageText = "Clipboard Pin Viewer 0.3.0"
         alert.informativeText = "F1：依次贴出尚未显示的剪贴板文字/图片。\n拖动内容：移动；拖动边缘：缩放。\nShift/Ctrl + 拖动：选择文字，⌘C 复制。\n滚轮/触控板：滚动文字；Esc：关闭当前贴图。\n右键：复制内容或关闭。\n\n仅保留运行期间最近 30 条历史（最多 64 MiB），退出即清空，不保存到磁盘。\n内置键盘若 F1 用于亮度，可按 Fn+F1。"
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
@@ -140,7 +140,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 let application = NSApplication.shared
 application.setActivationPolicy(.accessory)
-if CommandLine.arguments.contains("--self-test") {
+if CommandLine.arguments.contains("--math-self-test") {
+    do { try MathIntegrationChecks.run() }
+    catch { fputs("FAIL: \(error)\n", stderr); exit(1) }
+} else if CommandLine.arguments.contains("--self-test") {
     do {
         try IntegrationChecks.run()
         print("PASS: clipboard, history, native panels, hit testing, drag, resize, scrolling, Escape and hotkey registration")

@@ -43,7 +43,7 @@ try {
         throw "Published EXE dependency check failed: $errorOutput"
     }
     $report = $output | ConvertFrom-Json
-    if ($report.Status -ne 'ok' -or -not $report.WindowsSdk -or -not $report.WinRt) {
+    if ($report.Status -ne 'ok' -or -not $report.WindowsSdk -or -not $report.WinRt -or -not $report.WebView2) {
         throw 'Published EXE returned an incomplete dependency report.'
     }
     Write-Output $output.Trim()

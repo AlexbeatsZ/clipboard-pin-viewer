@@ -1,0 +1,9 @@
+:root { color-scheme: dark; font: 16px -apple-system, BlinkMacSystemFont, "Microsoft YaHei UI", sans-serif; color: #f2f2f2; background: #1a1a1a; }
+html, body { margin: 0; min-height: 100%; scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
+#content { padding: 4px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; cursor: default; }
+.katex { font-size: 1.15em; white-space: normal; overflow-wrap: normal; }
+.katex-display { margin: .65em 0; overflow-x: auto; overflow-y: hidden; text-align: center; padding: 3px 0; }
+#menu { position: fixed; z-index: 10; background: #303030; border: 1px solid #666; border-radius: 6px; padding: 4px; }
+#menu button { display: block; color: inherit; font: inherit; background: none; border: 0; padding: 6px 12px; text-align: left; cursor: pointer; }
+#menu button:hover { background: #505050; }

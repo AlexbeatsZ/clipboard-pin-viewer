@@ -6,7 +6,9 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Current State
 
-- macOS 0.2.0, Swift/AppKit, Apple Silicon; fixed bundle ID
+- macOS and Windows source version 0.3.0; offline KaTeX formulas in text pins.
+  Shared resources live under `macos/Sources/ClipboardPinViewer/Resources/math/`.
+- macOS Swift/AppKit + WKWebView, Apple Silicon; fixed bundle ID
   `com.alexbeats.clipboard-pin-viewer`, local certificate `Local Development Code Signing`.
 - Mac installed at `/Users/meta/Applications/Clipboard Pin Viewer.app` and login
   LaunchAgent `~/Library/LaunchAgents/com.alexbeats.clipboard-pin-viewer.plist`.
@@ -16,14 +18,19 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - Mac pins: 8-point resize edges, drag contents to move, Shift/Ctrl drag selects
   text, Command-C copies, Escape closes. Images preserve aspect ratio and corner
   resizing follows the dominant axis. Initial text size cap is 1/3 of work area.
-- Windows 0.1.5 unchanged. On 2026-12-01 OMEN ran
+- On 2026-12-04 OMEN still ran the previously installed Windows version at
   `C:/Users/Meta/AppData/Local/Programs/ClipboardPinViewer/ClipboardPinViewer.exe`,
-  ProductVersion `0.1.5+4f271698395f911f3c2bb13082e4ea6e36a5929b`.
+  ProductVersion previously verified as `0.1.5+4f271698395f911f3c2bb13082e4ea6e36a5929b`.
+- User-provided Clipcard Pixel 2026 icons: native `assets/app-icon.icns` for
+  Mac and `assets/app-icon.ico` for Windows; retain their separate SVG sources.
 - Repository belongs to AlexbeatsZ; origin main. Do not infer Windows installation
   paths from historical docs; inspect the device before deployment.
 
 # Active Work
 
+- Both 0.3.0 builds and formula checks passed on 2026-12-04. Installation updates
+  need user confirmation under the global AGENTS installation rule; preserve
+  resident user pins. Existing installations have not yet been replaced.
 - User confirmed installed desktop pins appeared on 2026-12-01; two native
   floating pin windows were also observed on the resident process. Preserve
   those open pins; do not restart it for deployment. Modifier text selection,
@@ -38,6 +45,9 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 - Read `docs/design/macos.md` before Mac interaction/packaging changes; read
   `docs/design/distribution.md` before Windows distribution changes.
+- Read `docs/design/formula-rendering.md` before formula, WebView or resource
+  changes. `--math-self-test` runs on either platform without claiming F1 or
+  touching the general clipboard; Windows needs an interactive desktop.
 - Mac: `arch -arm64 swift test --package-path macos`; `bash macos/build.sh`.
 - Stop the resident app before hotkey self-test:
   `'artifacts/macos/Clipboard Pin Viewer.app/Contents/MacOS/ClipboardPinViewer' --self-test`.
@@ -50,6 +60,8 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
   `pwsh -NoProfile -File scripts/publish.ps1`. Published EXE needs the .NET 10
   Desktop Runtime but bundles all app/WinRT dependencies. Artifact dependency
   check must pass; never distribute a small build apphost as the release.
+- Windows formula pins require the installed Edge WebView2 Runtime; the SDK
+  loader and offline assets are bundled. Never install a runtime silently.
 - Windows real-window validation: probe child edge hit testing, drag, wheel,
   text cap and WM_SIZING. Manual interactions still need device acceptance.
 
@@ -66,9 +78,17 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - .NET missing WinRT assemblies may fail during JIT before an inner catch runs.
   The published-artifact dependency check must stay behind Main's non-inline call.
 - SDK 10.0.400 rejects compression for framework-dependent single-file publish.
+- WebView2's SDK also adds a WPF reference and documentation XML. Remove its
+  unused WPF reference before assembly resolution and disable documentation
+  publishing to preserve a warning-free, single-EXE WinForms artifact.
+- WinRT clipboard history queries fail with 0x80070424 in the OMEN SSH session
+  but succeed on its interactive desktop. Run published-artifact checks there;
+  do not interpret the SSH failure as a missing app assembly.
 
 # Docs Index
 
 - `docs/design/macos.md`: native history, panels, interactions, fixed signing,
   installation and tests. Re-review before reusing in another project.
 - `docs/design/distribution.md`: Windows single-file publishing and deployment.
+- `docs/design/formula-rendering.md`: offline KaTeX, delimiters, native hosts,
+  resource packaging and real browser self-tests. Re-review before reuse.

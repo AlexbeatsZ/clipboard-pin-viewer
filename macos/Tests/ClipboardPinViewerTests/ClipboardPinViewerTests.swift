@@ -3,6 +3,14 @@ import XCTest
 @testable import ClipboardPinViewer
 
 final class ClipboardPinViewerTests: XCTestCase {
+    func testMathRoutingAndBundledOfflineResources() {
+        for source in [#"$x^2$"#, #"$$\frac{1}{2}$$"#, #"\(x\)"#, #"\[x\]"#,
+                       #"\\(x\\)"#, #"\\[x\\]"#] {
+            XCTAssertTrue(PinMath.containsCandidate(source), source)
+        }
+        XCTAssertFalse(PinMath.containsCandidate("ordinary text"))
+        XCTAssertFalse(PinMath.containsCandidate("$unclosed"))
+    }
     func testHistorySkipsVisibleAndReopensClosedItems() {
         let history = ClipboardHistory(pasteboard: .withUniqueName())
         let first = ClipboardItem.text("first")

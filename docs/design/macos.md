@@ -2,8 +2,8 @@
 
 ## Scope and reference
 
-The Mac implementation lives in `macos/`, alongside the unchanged Windows
-implementation. It follows the Windows 0.1.5 behavior verified on OMEN: F1
+The Mac implementation lives in `macos/`, alongside the Windows implementation.
+Its original clipboard behavior follows Windows 0.1.5 verified on OMEN: F1
 displays the newest supported clipboard item whose signature is not currently
 visible. Closing a pin makes it eligible again. At most 24 pins are visible.
 
@@ -27,7 +27,8 @@ modify the system clipboard; the current unchanged pasteboard is not recaptured
 until the next change. No screen capture, event tap, or Accessibility permission
 is used. F1 uses Carbon RegisterEventHotKey with a matching event identifier,
 the lifecycle used by the MIT-licensed soffes/HotKey library. There is no bundled
-third-party runtime dependency.
+third-party native runtime dependency. Formula pins use the system WKWebView
+and bundled KaTeX; see `formula-rendering.md`.
 
 ## Native interaction
 
@@ -53,7 +54,8 @@ alone did not validate scrolling.
 
 Use the installed Xcode Swift toolchain; no global dependencies are installed.
 `bash macos/build.sh` builds an Apple Silicon release app, reuses the repository
-icon, and signs the bundle with `Local Development Code Signing` and fixed
+ICNS supplied by the user, includes the SwiftPM formula-resource bundle, and
+signs the bundle with `Local Development Code Signing` and fixed
 identifier `com.alexbeats.clipboard-pin-viewer`. Build verification requires
 `codesign -d -r-` to contain `certificate leaf`, in addition to strict signature
 verification. The ZIP contains the app bundle and needs macOS 13 or newer;

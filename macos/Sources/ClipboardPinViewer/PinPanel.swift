@@ -84,6 +84,7 @@ final class PinContentView: NSView {
     let item: ClipboardItem
     private(set) var textView: PinTextView?
     private(set) var scrollView: NSScrollView?
+    private(set) var mathView: PinMathView?
     private var dragOrigin: NSPoint?
     private var originalFrame = NSRect.zero
     private var resizeEdges = 0
@@ -121,6 +122,26 @@ final class PinContentView: NSView {
             view.sizeToFit()
             scrollView = scroll
             textView = view
+            if PinMath.containsCandidate(text) {
+                let math = PinMathView(text: text, frame: bounds.insetBy(dx: 8, dy: 8))
+                math.owner = self
+                math.autoresizingMask = [.width, .height]
+                math.isHidden = true
+                math.onReady = { [weak self, weak math] height in
+                    guard let self, let math, let window = self.window else { return }
+                    self.scrollView?.isHidden = true
+                    math.isHidden = false
+                    let cap = (window.screen?.visibleFrame.height ?? 900) / 3
+                    let newHeight = min(cap, max(80, height + 16))
+                    var frame = window.frame
+                    frame.origin.y += frame.height - newHeight
+                    frame.size.height = newHeight
+                    window.setFrame(frame, display: true)
+                    window.makeFirstResponder(math.webView)
+                }
+                addSubview(math)
+                mathView = math
+            }
         }
         toolTip = "拖动以移动 · 边缘缩放 · Shift/Ctrl 拖动选字 · Esc 关闭 · 右键更多操作"
     }
