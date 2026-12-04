@@ -21,11 +21,16 @@ The dependency check's WinRT-referencing method must stay behind a non-inlined c
 ## Install and validate
 
 Inspect the actual installed process and Startup shortcut before updating. On
-OMEN, 2026-12-04, the process path was
+OMEN and ROG, 2026-12-04, the installed path was
 `C:\Users\Meta\AppData\Local\Programs\ClipboardPinViewer\ClipboardPinViewer.exe`.
 Historical `C:\Portable Programs` paths are obsolete for this device. Keep the
 existing Startup shortcut's target, working directory, and icon aligned with
 the installed path. Do not create another versioned installation for each release.
+
+ROG had no previous installed executable or startup entry when inspected on
+2026-12-04. The user requested both Windows devices, so it received 0.3.1 at
+the fixed per-user path and one Startup shortcut. Both devices already provided
+.NET 10 Desktop and WebView2; no runtime installation was needed.
 
 Before replacement, check whether the resident process has visible pinned windows. Preserve user-opened viewers; for a tray-only process, post WM_QUIT to its WinForms UI thread and wait for normal exit before replacing the mapped EXE. Start the new copy and verify the installed dependency check, process path, and Startup shortcut readback.
 

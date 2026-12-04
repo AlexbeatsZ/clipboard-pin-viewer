@@ -21,6 +21,11 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - On 2026-12-04 OMEN was updated in place at
   `C:/Users/Meta/AppData/Local/Programs/ClipboardPinViewer/ClipboardPinViewer.exe`,
   Its installed dependency and formula checks passed on the interactive desktop.
+- On 2026-12-04 the user requested deployment to both Windows devices and Mac.
+  Mac and OMEN were overwritten again with 0.3.1. ROG had no existing process,
+  executable, Run entry, scheduled task or Startup link in the inspected install
+  locations; 0.3.1 was installed at the same per-user Windows path and given a
+  Startup shortcut. ROG installed dependency/formula checks passed interactively.
 - User-provided Clipcard Pixel 2026 icons: native `assets/app-icon.icns` for
   Mac and `assets/app-icon.ico` for Windows; retain their separate SVG sources.
 - Repository belongs to AlexbeatsZ; origin main. Do not infer Windows installation
@@ -28,10 +33,9 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Active Work
 
-- User authorized Mac and OMEN installation updates on 2026-12-04. Both had no
-  open pins before normal shutdown. Mac 0.3.1 installed-app math and general
-  native/hotkey self-tests passed; installed app restarted through its existing
-  LaunchAgent. Preserve any future user-opened pins before later updates.
+- Mac, OMEN and ROG are running installed 0.3.1. Preserve any future user-opened
+  pins before later updates. Mac uses its existing LaunchAgent; Windows devices
+  each use their installed-path Startup shortcut.
 - Formula modifier text selection and physical dragging, mixed DPI,
   multi-monitor and full-screen manual acceptance remain open.
 - Fresh login/reboot startup has not been exercised; LaunchAgent is enabled,
