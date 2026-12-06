@@ -6,7 +6,9 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Current State
 
-- macOS and Windows version 0.3.1; offline KaTeX formulas in text pins.
+- macOS and Windows source/build version 0.4.0; offline Markdown, KaTeX/mhchem,
+  Mermaid, unchanged source mode and hover-only Shale copy/code icons.
+  Daily installations on Mac/OMEN/ROG remain 0.3.1 pending update authorization.
   Shared resources live under `macos/Sources/ClipboardPinViewer/Resources/math/`.
 - macOS Swift/AppKit + WKWebView, Apple Silicon; fixed bundle ID
   `com.alexbeats.clipboard-pin-viewer`, local certificate `Local Development Code Signing`.
@@ -15,8 +17,9 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
   This installation state belongs to the Mac only.
 - Mac history: 30 distinct supported items, 64 MiB total, 16 MiB per item including
   decoded image size; memory only. Hidden text scrollers use explicit clip scrolling.
-- Mac pins: 8-point resize edges, drag contents to move, Shift/Ctrl drag selects
-  text, Command-C copies, Escape closes. Images preserve aspect ratio and corner
+- Mac pins: 8-point resize edges, drag contents to move, Option drag selects
+  text in either source/rendered mode, Command-C copies selected text or original, Escape closes.
+  Windows uses Alt to select. Floating right-top icons reserve no toolbar row. Images preserve aspect ratio and corner
   resizing follows the dominant axis. Initial text size cap is 1/3 of work area.
 - On 2026-12-04 OMEN was updated in place at
   `C:/Users/Meta/AppData/Local/Programs/ClipboardPinViewer/ClipboardPinViewer.exe`,
@@ -36,8 +39,13 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - Mac, OMEN and ROG are running installed 0.3.1. Preserve any future user-opened
   pins before later updates. Mac uses its existing LaunchAgent; Windows devices
   each use their installed-path Startup shortcut.
-- Formula modifier text selection and physical dragging, mixed DPI,
-  multi-monitor and full-screen manual acceptance remain open.
+- 0.4.0 renderer/browser tests, six Mac units, native panel/renderer checks,
+  signed Mac ZIP and OMEN interactive Windows single-EXE/dependency/WebView2 tests passed.
+  Browser and Windows tests verify Option/Alt selection without moving; Mac
+  desktop input observed default movement and source selection/copy, with
+  in-process foreground mouse checks explicitly skipped when inactive.
+- Authorize in-place updates before replacing installed 0.3.1; inspect open pins.
+  Mixed DPI, multi-monitor and full-screen manual acceptance remain open.
 - Fresh login/reboot startup has not been exercised; LaunchAgent is enabled,
   loaded, RunAtLoad=true, and running the installed executable.
 - Windows historical issues remain: corner resizing ignores horizontal movement
@@ -51,7 +59,11 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - Read `docs/design/formula-rendering.md` before formula, WebView or resource
   changes. `--math-self-test` runs on either platform without claiming F1 or
   touching the general clipboard; Windows needs an interactive desktop.
+- Renderer changes: `npm ci`, `npm run build:renderer`, `npm run test:renderer`.
+  Generated offline bundle is committed; native builds do not require Node.
 - Mac: `arch -arm64 swift test --package-path macos`; `bash macos/build.sh`.
+  `--panel-self-test` does not claim F1; `--interaction-demo` uses only sample
+  content and a named test pasteboard for computer-use acceptance.
 - Stop the resident app before hotkey self-test:
   `'artifacts/macos/Clipboard Pin Viewer.app/Contents/MacOS/ClipboardPinViewer' --self-test`.
   It uses a unique pasteboard and native panels; general clipboard is untouched.

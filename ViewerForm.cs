@@ -27,7 +27,7 @@ internal sealed partial class ViewerForm : Form
         _ownedImage = ownedImage;
         _fixedAspectRatio = fixedAspectRatio;
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.FromArgb(24, 27, 28);
+        BackColor = Color.FromArgb(26, 26, 26);
         ForeColor = Color.FromArgb(242, 242, 242);
         FormBorderStyle = FormBorderStyle.None;
         KeyPreview = true;
@@ -81,7 +81,7 @@ internal sealed partial class ViewerForm : Form
 
         // 只读 TextBox 拿到焦点时会整篇反选，显示成一片高亮。
         form.Shown += (_, _) => box.DeselectAll();
-        if (PinMathControl.ContainsCandidate(text))
+        // Every text pin offers Markdown and a reversible source view.
         {
             // Leave an actual parent-owned resize band outside the browser child HWND.
             form.Padding = new Padding(ResizeGripSize);
@@ -124,7 +124,7 @@ internal sealed partial class ViewerForm : Form
 
         var picture = new ViewerPictureBox
         {
-            BackColor = Color.FromArgb(24, 27, 28),
+            BackColor = Color.FromArgb(26, 26, 26),
             Dock = DockStyle.Fill,
             Image = bitmap,
             SizeMode = PictureBoxSizeMode.Zoom
@@ -198,7 +198,7 @@ internal sealed partial class ViewerForm : Form
     /// </summary>
     private bool ScrollTextContent(IntPtr wParam)
     {
-        if (_textContent is null || _textContent.IsDisposed)
+        if (_textContent is null || _textContent.IsDisposed || !_textContent.Visible)
         {
             return false;
         }
@@ -263,8 +263,8 @@ internal sealed partial class ViewerForm : Form
                     m.Result = 0;
                     return;
 
-                // 不带修饰键的左键用来移动窗口，和图片浮层一致；按住 Shift/Ctrl 才进入选词。
-                case WmLButtonDown or WmLButtonDblClk when ModifierKeys == Keys.None:
+                // Default drag moves; Alt-drag selects in the native fallback too.
+                case WmLButtonDown or WmLButtonDblClk when !ModifierKeys.HasFlag(Keys.Alt):
                     owner.BeginDragWindow();
                     return;
             }

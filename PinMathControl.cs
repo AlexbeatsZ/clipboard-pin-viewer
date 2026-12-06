@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -12,17 +11,7 @@ internal sealed class PinMathControl : WebView2
     private readonly string _source;
     private readonly ViewerForm _owner;
     internal TaskCompletionSource<JsonElement> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-    internal static bool ContainsCandidate(string text)
-    {
-        try
-        {
-            return Regex.IsMatch(text,
-                @"(?s)\$\$.+?\$\$|\$[^\r\n$]+\$|\\{1,2}\(.+?\\{1,2}\)|\\{1,2}\[.+?\\{1,2}\]",
-                RegexOptions.None, TimeSpan.FromSeconds(1));
-        }
-        catch (RegexMatchTimeoutException) { return false; }
-    }
+    internal Action<string> CopyText = text => Clipboard.SetText(text);
 
     internal PinMathControl(ViewerForm owner, string source)
     {
@@ -104,7 +93,7 @@ internal sealed class PinMathControl : WebView2
                 break;
             case "close": _owner.BeginInvoke((Action)(() => _owner.Close())); break;
             case "copy":
-                try { Clipboard.SetText(_source); }
+                try { CopyText(message.GetProperty("text").GetString() ?? _source); }
                 catch (System.Runtime.InteropServices.ExternalException) { }
                 break;
         }

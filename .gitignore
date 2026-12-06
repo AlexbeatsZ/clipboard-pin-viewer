@@ -7,3 +7,4 @@ artifacts/
 *.log
 macos/.build/
 macos/.swiftpm/
+node_modules/

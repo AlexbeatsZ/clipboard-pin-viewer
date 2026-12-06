@@ -27,7 +27,7 @@ modify the system clipboard; the current unchanged pasteboard is not recaptured
 until the next change. No screen capture, event tap, or Accessibility permission
 is used. F1 uses Carbon RegisterEventHotKey with a matching event identifier,
 the lifecycle used by the MIT-licensed soffes/HotKey library. There is no bundled
-third-party native runtime dependency. Formula pins use the system WKWebView
+third-party native runtime dependency. Text pins use the system WKWebView
 and bundled KaTeX; see `formula-rendering.md`.
 
 ## Native interaction
@@ -41,10 +41,13 @@ maintain their original aspect ratio. Corner resizing follows whichever axis
 changed proportionally more, avoiding the Windows horizontal-corner limitation.
 
 The outer 8 points belong to the parent view's hit test, including when text
-and its scroll view cover the centre. Plain left-drag moves a pin; Shift/Ctrl
-left-drag delegates to native text selection. Command-C copies selected text.
-Right-click copies the whole content or closes a pin; Escape closes the current
-pin. Scrollbars stay hidden. PinScrollView explicitly scrolls its clip view for
+and its scroll view cover the centre. Ordinary text drags move in source and rendered modes; Option-drag selects
+text. Images retain plain-drag movement. The floating right-top copy/source
+icons only reveal on hover/focus and do not reserve a toolbar row. Command-C
+and copy use the selected text, falling back to the unchanged original. The
+source view shares the same flat background. Right-click opens copy/close; Escape closes the current
+pin. The rendered page uses thin scrollbars; native fallback scrollers stay hidden.
+PinScrollView explicitly scrolls its clip view for
 wheel/trackpad events, retaining precise deltas and clamping to document bounds.
 The first native integration run showed that the default NSScrollView wheel
 handler did not scroll with both scrollers disabled; a successful text layout

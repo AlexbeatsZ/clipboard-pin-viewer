@@ -4,11 +4,17 @@ A small Windows tray / native macOS menu bar app for pinning clipboard text and 
 
 - Press **F1** or double-click the tray icon to display the newest clipboard item that is not already visible.
 - Uses Windows clipboard history when available, with current-clipboard/session fallback.
-- Drag to move; resize from the edges. Hold Shift/Ctrl while dragging text to select it.
-- Text pins render formulas offline on both platforms: `$...$`, `$$...$$`,
-  `\(...\)` and `\[...\]` (double-backslash bracket forms are also supported).
-  Invalid formulas remain readable as source. Right-click a formula pin to copy
-  its unchanged original text.
+- Drag text or images normally to move the pin. Select text in either rendered
+  or source mode with **Option + drag** on Mac / **Alt + drag** on Windows.
+  Resize from the edges.
+- Text pins render Markdown offline: tables, headings, lists/tasks, quotes and
+  foldable Callouts, code highlighting, footnotes, links, formatting and Mermaid.
+- Math supports `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, doubled bracket
+  delimiters, math fences and mhchem. Invalid formulas remain readable as source.
+- Hover a pin to reveal the floating **copy** and **source (`<>`)** Shale icons in
+  its upper-right corner. The source icon toggles the unchanged clipboard text;
+  both views support selecting and copying. Copy uses the selected text, or the
+  whole original when there is no selection. No toolbar row consumes content space.
 
 ## macOS (Apple Silicon)
 
@@ -23,7 +29,8 @@ Mac history consists of the most recent 30 distinct items captured during this
 app session, bounded to 64 MiB total / 16 MiB per item. It is never saved to disk.
 It excludes clipboard items marked concealed or transient by the source app.
 
-Build, verify, and install with the existing Xcode Swift toolchain:
+Build, verify, and install with the existing Xcode Swift toolchain. For renderer
+changes first run `npm ci`, `npm run build:renderer` and `npm run test:renderer`:
 
 ```bash
 arch -arm64 swift test --package-path macos

@@ -1,5 +1,6 @@
-KaTeX 0.19.1, https://github.com/KaTeX/KaTeX (MIT, see LICENSE).
-Vendored from the official npm katex 0.19.1 distribution: katex.min.js,
-auto-render.min.js, katex.min.css, and fonts/*.woff2. Only the WOFF2 font
-format is packaged; redundant WOFF/TTF sources were removed from the CSS.
-Both native applications package this directory unchanged and render offline.
+The offline renderer is built from pinned npm dependencies by
+scripts/build-renderer.mjs. See THIRD-PARTY-NOTICES.txt for dependency versions
+and license texts. KaTeX 0.19.1 CSS/WOFF2 fonts are local; JavaScript includes
+KaTeX/mhchem, markdown-it/plugins, highlight.js and Mermaid.
+Copy/code icons reuse Shale's Material Symbols Rounded SVG paths (Apache-2.0).
+Both native applications package this directory and render offline.

@@ -1,0 +1,26 @@
+{
+  "name": "clipboard-pin-viewer-renderer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:renderer": "node scripts/build-renderer.mjs",
+    "test:renderer": "node --test tests/renderer.test.mjs"
+  },
+  "dependencies": {
+    "@mdit/plugin-tex": "1.3.0",
+    "highlight.js": "11.12.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.0.3",
+    "markdown-it-deflist": "4.0.0",
+    "markdown-it-footnote": "4.0.0",
+    "markdown-it-mark": "4.0.0",
+    "markdown-it-sub": "2.0.0",
+    "markdown-it-sup": "2.0.0",
+    "markdown-it-task-lists": "2.1.1",
+    "mermaid": "12.4.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2"
+  }
+}

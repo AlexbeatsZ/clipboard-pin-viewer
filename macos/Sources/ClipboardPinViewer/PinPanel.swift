@@ -122,8 +122,8 @@ final class PinContentView: NSView {
             view.sizeToFit()
             scrollView = scroll
             textView = view
-            if PinMath.containsCandidate(text) {
-                let math = PinMathView(text: text, frame: bounds.insetBy(dx: 8, dy: 8))
+            do {
+                let math = PinMathView(text: text, frame: bounds)
                 math.owner = self
                 math.autoresizingMask = [.width, .height]
                 math.isHidden = true
@@ -132,7 +132,7 @@ final class PinContentView: NSView {
                     self.scrollView?.isHidden = true
                     math.isHidden = false
                     let cap = (window.screen?.visibleFrame.height ?? 900) / 3
-                    let newHeight = min(cap, max(80, height + 16))
+                    let newHeight = min(cap, max(80, height))
                     var frame = window.frame
                     frame.origin.y += frame.height - newHeight
                     frame.size.height = newHeight
@@ -143,7 +143,7 @@ final class PinContentView: NSView {
                 mathView = math
             }
         }
-        toolTip = "拖动以移动 · 边缘缩放 · Shift/Ctrl 拖动选字 · Esc 关闭 · 右键更多操作"
+        toolTip = item.text == nil ? "拖动移动 · 边缘缩放 · Esc 关闭" : "拖动移动 · Option 拖选文字 · 源码/渲染切换 · 边缘缩放 · Esc 关闭"
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -236,7 +236,7 @@ final class PinContentView: NSView {
 final class PinTextView: NSTextView {
     weak var owner: PinContentView?
     override func mouseDown(with event: NSEvent) {
-        if !event.modifierFlags.intersection([.shift, .control]).isEmpty { super.mouseDown(with: event) }
+        if event.modifierFlags.contains(.option) { super.mouseDown(with: event) }
         else { owner?.mouseDown(with: event) }
     }
     override func mouseDragged(with event: NSEvent) { owner?.mouseDragged(with: event) }

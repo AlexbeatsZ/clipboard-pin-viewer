@@ -1,19 +1,15 @@
 import AppKit
 import WebKit
 
-enum PinMath {
-    // This is only a routing hint. KaTeX's shared delimiter parser does the rendering.
-    static func containsCandidate(_ text: String) -> Bool {
-        text.range(of: #"(?s)\$\$.+?\$\$|\$[^\r\n$]+\$|\\{1,2}\(.+?\\{1,2}\)|\\{1,2}\[.+?\\{1,2}\]"#,
-                   options: .regularExpression) != nil
-    }
-}
-
 private final class PinScriptHandler: NSObject, WKScriptMessageHandler {
     weak var owner: PinMathView?
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         owner?.receive(message)
     }
+}
+
+private final class PinWebView: WKWebView {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
 final class PinMathView: NSView, WKNavigationDelegate {
@@ -23,6 +19,8 @@ final class PinMathView: NSView, WKNavigationDelegate {
     private let text: String
     private var initialNavigation = true
     private(set) var renderReport: [String: Any]?
+    var copyPasteboard: NSPasteboard = .general
+    private var interactiveRects: [NSRect] = []
 
     init(text: String, frame: NSRect) {
         self.text = text
@@ -30,7 +28,7 @@ final class PinMathView: NSView, WKNavigationDelegate {
         configuration.websiteDataStore = .nonPersistent()
         let handler = PinScriptHandler()
         configuration.userContentController.add(handler, name: "pin")
-        webView = WKWebView(frame: NSRect(origin: .zero, size: frame.size), configuration: configuration)
+        webView = PinWebView(frame: NSRect(origin: .zero, size: frame.size), configuration: configuration)
         super.init(frame: frame)
         handler.owner = self
         webView.autoresizingMask = [.width, .height]
@@ -45,16 +43,20 @@ final class PinMathView: NSView, WKNavigationDelegate {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        // The actual WebKit child owns mouse input. Claim plain drags here before
-        // they reach it; modifier drags and wheel events still go to WebKit.
-        if let event = NSApp.currentEvent,
-           event.type == .rightMouseDown,
-           bounds.contains(convert(point, from: superview)) { return self }
+        // Ordinary drags move. Option-drag selects; floating action icons keep
+        // their clicks and the parent still owns the invisible resize edges.
+        let local = convert(point, from: superview)
         if let event = NSApp.currentEvent,
            [.leftMouseDown, .leftMouseDragged, .leftMouseUp].contains(event.type),
-           event.modifierFlags.intersection([.shift, .control, .command, .option]).isEmpty,
-           bounds.contains(convert(point, from: superview)) { return self }
+           shouldMove(at: local, option: event.modifierFlags.contains(.option)) { return self }
         return super.hitTest(point)
+    }
+    func isActionArea(_ point: NSPoint) -> Bool {
+        (bounds.contains(point) && point.y >= bounds.height - 32 && point.x >= bounds.width - 70)
+            || interactiveRects.contains { $0.contains(point) }
+    }
+    func shouldMove(at point: NSPoint, option: Bool) -> Bool {
+        !option && bounds.contains(point) && !isActionArea(point)
     }
     override func mouseDown(with event: NSEvent) { owner?.mouseDown(with: event) }
     override func mouseDragged(with event: NSEvent) { owner?.mouseDragged(with: event) }
@@ -82,11 +84,20 @@ final class PinMathView: NSView, WKNavigationDelegate {
         guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any],
               let type = body["type"] as? String else { return }
         switch type {
+        case "regions":
+            interactiveRects = (body["regions"] as? [[String: Double]] ?? []).compactMap { region in
+                guard let x = region["x"], let y = region["y"], let width = region["width"], let height = region["height"] else { return nil }
+                return NSRect(x: x, y: bounds.height - y - height, width: width, height: height)
+            }
         case "ready":
             renderReport = body
             if let height = body["height"] as? Double { onReady?(CGFloat(height)) }
         case "close": window?.close()
-        case "copy": owner?.copyContent()
+        case "copy":
+            if let text = body["text"] as? String {
+                copyPasteboard.clearContents()
+                copyPasteboard.setString(text, forType: .string)
+            }
         default: break
         }
     }

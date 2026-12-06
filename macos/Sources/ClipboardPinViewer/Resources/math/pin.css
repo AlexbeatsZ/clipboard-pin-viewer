@@ -1,9 +1,47 @@
 :root { color-scheme: dark; font: 16px -apple-system, BlinkMacSystemFont, "Microsoft YaHei UI", sans-serif; color: #f2f2f2; background: #1a1a1a; }
-html, body { margin: 0; min-height: 100%; scrollbar-width: none; }
-::-webkit-scrollbar { display: none; }
-#content { padding: 4px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; cursor: default; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+[hidden] { display: none !important; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+#actions { position: absolute; z-index: 5; top: 2px; right: 2px; width: 68px; opacity: 0; pointer-events: none; display: flex; justify-content: flex-end; gap: 4px; padding: 2px 4px; }
+button { color: inherit; font: inherit; font-size: 13px; background: #383838; border: 1px solid #555; border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+body:hover #actions, #actions:has(button:focus-visible) { opacity: 1; pointer-events: auto; }
+#actions button { display: grid; place-items: center; width: 28px; height: 28px; padding: 4px; background: transparent; border: 0; }
+button:hover { background: #454545; }
+#actions button[aria-pressed=true] { color: #aacbff; }
+#actions button:hover { background: #383838; }
+button:focus-visible { outline: 2px solid #a5c4ff; outline-offset: -2px; }
+#content { height: 100%; overflow: auto; padding: 8px; line-height: 1.55; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; cursor: move; }
+body.selecting #content { cursor: text; }
+#preview > :first-child { margin-top: 0; }
+#preview > :last-child { margin-bottom: 0; }
+#source { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
+p, ul, ol, blockquote, pre, table, dl, figure { margin: .65em 0; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.3; margin: .9em 0 .4em; }
+h1 { font-size: 1.7em; } h2 { font-size: 1.4em; } h3 { font-size: 1.2em; }
+ul, ol { padding-left: 1.6em; }
+li > p { margin: .25em 0; }
+blockquote { border-left: 3px solid #8aa1cd; padding: 2px 10px; margin-left: 0; color: #d5dbe7; background: #242934; }
+.callout-title, summary { font-weight: 600; color: #adc6f9; }
+summary { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.task-list-item { list-style: none; }
+input[type=checkbox] { margin-right: .5em; }
+a { color: #a3c7ff; cursor: text; }
+mark { background: #7a6123; color: #fff3c4; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; background: #303030; border-radius: 3px; padding: 1px 4px; }
+pre { overflow-x: auto; background: #242424; border-radius: 5px; padding: 10px; white-space: pre; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; display: block; width: max-content; max-width: 100%; overflow-x: auto; }
+th, td { border: 1px solid #555; padding: 5px 9px; min-width: 48px; }
+th { background: #303747; } tr:nth-child(even) { background: #242424; }
+.footnotes { border-top: 1px solid #555; font-size: .88em; }
 .katex { font-size: 1.15em; white-space: normal; overflow-wrap: normal; }
-.katex-display { margin: .65em 0; overflow-x: auto; overflow-y: hidden; text-align: center; padding: 3px 0; }
-#menu { position: fixed; z-index: 10; background: #303030; border: 1px solid #666; border-radius: 6px; padding: 4px; }
-#menu button { display: block; color: inherit; font: inherit; background: none; border: 0; padding: 6px 12px; text-align: left; cursor: pointer; }
+.katex-display { margin: .65em 0; overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+.math-error, .diagram-error { color: #ffb7aa; }
+.diagram { margin: .6em 0; overflow: auto; cursor: text; }
+.diagram svg { max-width: 100%; height: auto; }
+.image-reference { color: #b4bfd2; }
+#menu { position: fixed; z-index: 10; background: #303030; border: 1px solid #666; border-radius: 6px; padding: 4px; user-select: none; -webkit-user-select: none; }
+#menu button { display: block; width: 100%; background: none; border: 0; padding: 6px 12px; text-align: left; }
 #menu button:hover { background: #505050; }

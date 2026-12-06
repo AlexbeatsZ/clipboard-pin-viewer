@@ -7,7 +7,7 @@ enum IntegrationChecks {
         if !condition() { throw Failure(description: message) }
     }
 
-    static func run() throws {
+    static func run(checkHotkey: Bool = true) throws {
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }
         let delegate = AppDelegate(testing: true, pasteboard: pasteboard)
@@ -78,6 +78,7 @@ enum IntegrationChecks {
         delegate.showNext()
         try require(delegate.panels.count == count, "closed item did not become eligible again")
 
+        if !checkHotkey { return }
         var received = false
         let hotkey = try GlobalHotKey()
         hotkey.onPress = { received = true }
@@ -93,7 +94,7 @@ enum IntegrationChecks {
         withExtendedLifetime(hotkey) {}
     }
 
-    private static func mouse(_ type: NSEvent.EventType, point: NSPoint, panel: NSWindow) -> NSEvent {
+    static func mouse(_ type: NSEvent.EventType, point: NSPoint, panel: NSWindow) -> NSEvent {
         NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
                            windowNumber: panel.windowNumber, context: nil, eventNumber: 0,
                            clickCount: 1, pressure: 1)!

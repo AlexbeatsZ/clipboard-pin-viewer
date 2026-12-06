@@ -4,12 +4,9 @@ import XCTest
 
 final class ClipboardPinViewerTests: XCTestCase {
     func testMathRoutingAndBundledOfflineResources() {
-        for source in [#"$x^2$"#, #"$$\frac{1}{2}$$"#, #"\(x\)"#, #"\[x\]"#,
-                       #"\\(x\\)"#, #"\\[x\\]"#] {
-            XCTAssertTrue(PinMath.containsCandidate(source), source)
+        for name in ["index.html", "pin.js", "pin.css", "katex.min.css"] {
+            XCTAssertNotNil(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "math"))
         }
-        XCTAssertFalse(PinMath.containsCandidate("ordinary text"))
-        XCTAssertFalse(PinMath.containsCandidate("$unclosed"))
     }
     func testHistorySkipsVisibleAndReopensClosedItems() {
         let history = ClipboardHistory(pasteboard: .withUniqueName())
