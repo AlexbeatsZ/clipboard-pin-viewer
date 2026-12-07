@@ -6,9 +6,10 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Current State
 
-- macOS and Windows source/build version 0.4.0; offline Markdown, KaTeX/mhchem,
+- macOS and Windows source/build version 0.4.1; offline Markdown, KaTeX/mhchem,
   Mermaid, unchanged source mode and hover-only Shale copy/code icons.
-  Daily installations on Mac/OMEN/ROG remain 0.3.1 pending update authorization.
+  On 2026-12-06 the user authorized updates; Mac/OMEN/ROG were overwritten
+  in place with 0.4.1 and restarted, preserving their existing login entries.
   Shared resources live under `macos/Sources/ClipboardPinViewer/Resources/math/`.
 - macOS Swift/AppKit + WKWebView, Apple Silicon; fixed bundle ID
   `com.alexbeats.clipboard-pin-viewer`, local certificate `Local Development Code Signing`.
@@ -36,7 +37,7 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 
 # Active Work
 
-- Mac, OMEN and ROG are running installed 0.3.1. Preserve any future user-opened
+- Mac, OMEN and ROG are running installed 0.4.1. Preserve any future user-opened
   pins before later updates. Mac uses its existing LaunchAgent; Windows devices
   each use their installed-path Startup shortcut.
 - 0.4.0 renderer/browser tests, six Mac units, native panel/renderer checks,
@@ -44,8 +45,12 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
   Browser and Windows tests verify Option/Alt selection without moving; Mac
   desktop input observed default movement and source selection/copy, with
   in-process foreground mouse checks explicitly skipped when inactive.
-- Authorize in-place updates before replacing installed 0.3.1; inspect open pins.
-  Mixed DPI, multi-monitor and full-screen manual acceptance remain open.
+- 0.4.1 installed Mac WKWebView check, fixed signing and Spotlight indexing
+  passed; its resident app reports F1 registered. OMEN/ROG installed dependency,
+  renderer and close-during-initialization checks passed on their interactive
+  desktops; F1 message probes opened/closed pins and returned to tray-only state.
+  Startup target/working directory/icon preserved.
+- Mixed DPI, multi-monitor and full-screen manual acceptance remain open.
 - Fresh login/reboot startup has not been exercised; LaunchAgent is enabled,
   loaded, RunAtLoad=true, and running the installed executable.
 - Windows historical issues remain: corner resizing ignores horizontal movement
@@ -59,6 +64,8 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
 - Read `docs/design/formula-rendering.md` before formula, WebView or resource
   changes. `--math-self-test` runs on either platform without claiming F1 or
   touching the general clipboard; Windows needs an interactive desktop.
+  Windows `--lifecycle-self-test` closes before/during/after WebView initialization
+  and captures UI-thread exceptions; run it for lifecycle/callback changes.
 - Renderer changes: `npm ci`, `npm run build:renderer`, `npm run test:renderer`.
   Generated offline bundle is committed; native builds do not require Node.
 - Mac: `arch -arm64 swift test --package-path macos`; `bash macos/build.sh`.
@@ -81,6 +88,10 @@ windows. Preserve the Windows implementation while maintaining Mac parity.
   text cap and WM_SIZING. Manual interactions still need device acceptance.
 
 # Durable Lessons
+
+- On Windows FormClosing can destroy handles before IsDisposed becomes true.
+  Late WebView callbacks must check the owner closing state and live handle
+  before revealing the native fallback or posting queued actions.
 
 - Mac default NSScrollView wheel behavior did not scroll with both scrollers
   disabled despite correct document layout. Explicit clip scrolling is required

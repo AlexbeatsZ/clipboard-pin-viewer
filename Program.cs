@@ -24,6 +24,7 @@ static class Program
         }
 
         ApplicationConfiguration.Initialize();
+        if (args is ["--lifecycle-self-test"]) return LifecycleIntegrationChecks.Run();
         if (args is ["--math-self-test"]) return MathIntegrationChecks.Run();
         Application.Run(new ClipboardPinViewerApp());
         return 0;

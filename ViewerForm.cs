@@ -20,7 +20,9 @@ internal sealed partial class ViewerForm : Form
     private readonly double? _fixedAspectRatio;
     private TextBoxBase? _textContent;
     private int _wheelRemainder;
+    private bool _closing;
     internal PinMathControl? MathContent { get; private set; }
+    internal bool CanUpdateContent => !_closing && !IsDisposed && !Disposing && IsHandleCreated;
 
     private ViewerForm(Image? ownedImage, double? fixedAspectRatio = null)
     {
@@ -95,7 +97,7 @@ internal sealed partial class ViewerForm : Form
 
     internal void MathReady(int contentHeight)
     {
-        if (IsDisposed || MathContent is null) return;
+        if (!CanUpdateContent || MathContent is null) return;
         if (_textContent is not null) _textContent.Visible = false;
         MathContent.Visible = true;
         MathContent.BringToFront();
@@ -106,7 +108,7 @@ internal sealed partial class ViewerForm : Form
 
     internal void MathFailed()
     {
-        if (IsDisposed) return;
+        if (!CanUpdateContent) return;
         if (MathContent is not null) MathContent.Visible = false;
         if (_textContent is not null) _textContent.Visible = true;
     }
@@ -145,6 +147,13 @@ internal sealed partial class ViewerForm : Form
     {
         _ownedImage?.Dispose();
         base.OnFormClosed(e);
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        _closing = true;
+        base.OnFormClosing(e);
+        if (e.Cancel) _closing = false;
     }
 
     protected override void WndProc(ref Message m)

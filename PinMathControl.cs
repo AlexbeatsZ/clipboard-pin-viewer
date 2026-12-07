@@ -12,6 +12,7 @@ internal sealed class PinMathControl : WebView2
     private readonly ViewerForm _owner;
     internal TaskCompletionSource<JsonElement> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     internal Action<string> CopyText = text => Clipboard.SetText(text);
+    private bool CanUseOwner => !IsDisposed && !Disposing && _owner.CanUpdateContent;
 
     internal PinMathControl(ViewerForm owner, string source)
     {
@@ -32,7 +33,7 @@ internal sealed class PinMathControl : WebView2
         try
         {
             await EnsureCoreWebView2Async();
-            if (IsDisposed) return;
+            if (!CanUseOwner) return;
             var core = CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
@@ -48,7 +49,7 @@ internal sealed class PinMathControl : WebView2
             core.WebMessageReceived += Receive;
             core.NavigationCompleted += async (_, e) =>
             {
-                if (IsDisposed) return;
+                if (!CanUseOwner) return;
                 if (!e.IsSuccess) { Fail(new InvalidOperationException("Math page did not load.")); return; }
                 try { await core.ExecuteScriptAsync($"window.pin.setText({JsonSerializer.Serialize(_source)}); null"); }
                 catch (Exception error) { Fail(error); }
@@ -78,7 +79,7 @@ internal sealed class PinMathControl : WebView2
 
     private void Receive(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (e.Source != Origin + "index.html" || IsDisposed) return;
+        if (e.Source != Origin + "index.html" || !CanUseOwner) return;
         using var document = JsonDocument.Parse(e.WebMessageAsJson);
         var message = document.RootElement;
         switch (message.GetProperty("type").GetString())
@@ -89,9 +90,9 @@ internal sealed class PinMathControl : WebView2
                 break;
             case "drag":
                 // Start native move outside the WebView callback to avoid reentrancy.
-                _owner.BeginInvoke((Action)(() => { if (!IsDisposed) _owner.DragMathWindow(); }));
+                _owner.BeginInvoke((Action)(() => { if (CanUseOwner) _owner.DragMathWindow(); }));
                 break;
-            case "close": _owner.BeginInvoke((Action)(() => _owner.Close())); break;
+            case "close": _owner.BeginInvoke((Action)(() => { if (CanUseOwner) _owner.Close(); })); break;
             case "copy":
                 try { CopyText(message.GetProperty("text").GetString() ?? _source); }
                 catch (System.Runtime.InteropServices.ExternalException) { }
@@ -101,6 +102,7 @@ internal sealed class PinMathControl : WebView2
 
     private void Fail(Exception error)
     {
+        if (!CanUseOwner) { Ready.TrySetCanceled(); return; }
         Ready.TrySetException(error);
         // Keep the existing native text box as a readable fallback.
         _owner.MathFailed();

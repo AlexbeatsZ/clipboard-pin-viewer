@@ -92,3 +92,14 @@ run in the interactive desktop. Mac foreground native mouse dispatch is explicit
 skipped if the test process is not key/active; use `--interaction-demo` with
 computer-use input for actual Mac selection/button/movement acceptance. Demo copy
 uses its named test pasteboard, not the user's clipboard.
+
+## Closing while Windows WebView initializes (2026-12-06)
+
+A real resident F1 probe closed a pin before WebView2 initialization completed.
+The late initialization failure tried to reveal a native text box after its
+parent handle was destroyed, producing Win32Exception "Error creating window
+handle" and a .NET dialog. IsDisposed alone is insufficient during FormClosing.
+ViewerForm marks closing before events and exposes CanUpdateContent; readiness,
+fallback and queued drag/close callbacks must check this state and live handles.
+`--lifecycle-self-test` captures UI thread exceptions while closing at 0/10/100/
+500/1500 ms. Keep this separate from the renderer test, which waits for readiness.
